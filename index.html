@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rauchfrei">
+<meta name="theme-color" content="#e6f5ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/pressstart.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pixelify-400.woff2" as="font" type="font/woff2" crossorigin>
+<title>Rauchfrei</title>
+<style>
+@font-face{font-family:PS2;src:url(fonts/pressstart.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Pix;src:url(fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Pix;src:url(fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{
+  --bg:#e6f5ea; --panel:#fffdf4; --ink:#284a3b; --ink2:#5d7d6f; --green:#58bd7d; --green2:#3a9a5f; --mint:#c9efd6; --mint2:#a6e3bc;
+  --gold:#ffcf47; --gold2:#e0a91c; --coral:#ff7b6b; --coral2:#d9574a; --sky:#cfeaff; --gray:#d6dfda;
+  --px:PS2,monospace; --body:Pix,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font-family:var(--body);font-size:18px;-webkit-font-smoothing:none}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(40,74,59,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(40,74,59,.045) 2px,transparent 2px);background-size:24px 24px;
+  padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input{font:inherit;color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:10px 14px}
+.px{font-family:var(--px);letter-spacing:.5px;line-height:1.5}
+.muted{color:var(--ink2)}
+svg.sprite{image-rendering:pixelated;shape-rendering:crispEdges;display:block}
+
+/* Panels */
+.panel{background:var(--panel);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);margin:16px 4px 18px 0;padding:14px;position:relative}
+.panel.mint{background:#f0fbf3}
+.panel.sky{background:#eef8ff}
+.ptitle{font-family:var(--px);font-size:10px;letter-spacing:1px;background:var(--ink);color:#fff;display:inline-block;padding:6px 8px 5px;position:absolute;top:-14px;left:10px}
+.ptitle.gold{background:var(--gold);color:var(--ink);border:3px solid var(--ink);padding:3px 6px 2px;top:-15px}
+
+/* HUD */
+.hud{display:flex;gap:10px;align-items:center;background:var(--panel);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 10px;margin:8px 4px 6px 0}
+.hud .av{width:46px;height:46px;background:var(--mint);border:3px solid var(--ink);display:grid;place-items:center;flex:none}
+.hud .mid{flex:1;min-width:0}
+.hud .nm{font-family:var(--px);font-size:11px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.lv{background:var(--gold);border:2px solid var(--ink);padding:3px 4px 2px;font-size:9px}
+.hud .ttl{font-size:15px;color:var(--ink2);margin:3px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpbar{height:14px;border:2px solid var(--ink);background:#fff;position:relative}
+.xpbar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,var(--gold2) 8px 10px)}
+.xpbar span{position:absolute;inset:0;font-family:var(--px);font-size:7px;display:grid;place-items:center;color:var(--ink)}
+.gear{width:44px;height:44px;border:3px solid var(--ink);background:var(--mint);box-shadow:3px 3px 0 var(--ink);font-size:20px;display:grid;place-items:center;flex:none}
+.gear:active{transform:translate(3px,3px);box-shadow:none}
+
+/* Hero */
+.hero{display:flex;align-items:flex-end;gap:10px;padding:22px 14px 14px;background:linear-gradient(180deg,#eaf8ff 0%,#eaf8ff 62%,#bfe9c9 62%,#bfe9c9 100%)}
+.hero .cnt{flex:1;text-align:center;padding-bottom:6px}
+.hero .lbl{font-family:var(--px);font-size:9px;color:var(--ink2)}
+.hero .big{font-family:var(--px);font-size:64px;line-height:1.05;color:var(--green2);text-shadow:4px 4px 0 var(--ink);margin:10px 0 6px}
+.hero .unit{font-family:var(--px);font-size:12px}
+.clock{display:inline-flex;gap:4px;margin-top:12px}
+.clock b{font-family:var(--px);font-size:13px;background:var(--ink);color:#bff5cf;padding:6px 6px 5px;font-weight:400}
+.clock small{display:block;font-family:var(--px);font-size:6px;color:var(--ink2);margin-top:4px;text-align:center}
+.plantbox{flex:none;text-align:center}
+.plantbox .cap{font-family:var(--px);font-size:7px;color:var(--ink);margin-top:4px;background:#fff;border:2px solid var(--ink);padding:3px 4px 2px}
+.quote{font-size:18px;text-align:center;margin:12px 4px 0;line-height:1.3}
+
+/* Buttons */
+.btn{display:block;width:100%;padding:14px 10px 12px;background:var(--green);color:#fff;font-family:var(--px);font-size:12px;text-align:center;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.18),inset 4px 4px 0 rgba(255,255,255,.3),4px 4px 0 var(--ink);text-shadow:2px 2px 0 rgba(0,0,0,.25);line-height:1.5}
+.btn:active{transform:translate(4px,4px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.18),inset 4px 4px 0 rgba(255,255,255,.3)}
+.btn.gold{background:var(--gold);color:var(--ink);text-shadow:none}
+.btn.coral{background:var(--coral)}
+.btn.mint{background:var(--mint);color:var(--ink);text-shadow:none}
+.btn.white{background:#fff;color:var(--ink);text-shadow:none}
+.btn.danger{background:#ffd9d3;color:var(--coral2);text-shadow:none}
+.btn.link{background:none;border:0;box-shadow:none;color:var(--ink2);font-size:10px;text-shadow:none;text-decoration:underline;text-underline-offset:4px}
+.btn.link:active{transform:none}
+.row{display:flex;gap:12px}
+.gap{height:12px}
+
+/* Quest */
+.quest{display:flex;gap:12px;align-items:center;margin:4px 0 12px}
+.quest .ico{width:48px;height:48px;border:3px solid var(--ink);background:var(--gold);display:grid;place-items:center;font-size:24px;flex:none}
+.quest.done .ico{background:var(--green)}
+.quest .q1{font-weight:700;font-size:19px}
+.quest .q2{font-size:16px;color:var(--ink2)}
+.reward{font-family:var(--px);font-size:9px;color:var(--gold2)}
+.combo{font-family:var(--px);font-size:10px;color:var(--coral2)}
+
+/* Calendar */
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.calhead b{font-family:var(--px);font-size:10px;font-weight:400}
+.calhead button{width:34px;height:34px;border:3px solid var(--ink);background:var(--mint);font-family:var(--px);font-size:12px;box-shadow:2px 2px 0 var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center}
+.cal .dn{font-family:var(--px);font-size:7px;color:var(--ink2);padding:4px 0}
+.cal .d{aspect-ratio:1;display:grid;place-items:center;font-size:16px;background:#eef2ef;color:#aab8b0;border:2px solid #dbe3de}
+.cal .d.can{background:#fff;color:var(--ink);border-color:var(--ink)}
+.cal .d.on{background:var(--green);color:#fff;border-color:var(--ink);font-size:18px}
+.cal .d.today{box-shadow:0 0 0 2px var(--gold),0 0 0 4px var(--ink)}
+.cal .d.empty{background:none;border:0}
+.hint{font-size:15px;color:var(--ink2);line-height:1.35;margin:8px 0 0}
+.center{text-align:center}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 4px 8px 0}
+.stat{background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px}
+.stat .k{font-family:var(--px);font-size:7px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.stat .k em{font-style:normal;font-size:16px}
+.stat .v{font-family:var(--px);font-size:14px;margin-top:10px;white-space:nowrap}
+
+/* Segment-Balken */
+.seg{height:20px;border:3px solid var(--ink);background:#fff;padding:2px;margin-top:10px}
+.seg i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--green) 0 9px,transparent 9px 12px);transition:width .5s}
+.seg.gold i{background:repeating-linear-gradient(90deg,var(--gold2) 0 9px,transparent 9px 12px)}
+.pct{font-family:var(--px);font-size:8px;color:var(--ink2);margin-top:8px;line-height:1.6}
+
+/* Map */
+.pagehead{margin:14px 4px 4px}
+.pagehead h2{font-family:var(--px);font-size:15px;margin:0;font-weight:400;line-height:1.5}
+.pagehead p{margin:6px 0 0;color:var(--ink2);font-size:16px;line-height:1.35}
+.map{position:relative;padding-left:34px;margin-top:20px}
+.map:before{content:'';position:absolute;left:13px;top:10px;bottom:10px;width:0;border-left:4px dashed var(--ink2);opacity:.45}
+.node{position:relative}
+.node .pin{position:absolute;left:-34px;top:18px;width:30px;height:30px;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;font-family:var(--px);font-size:9px;z-index:2}
+.node.done .pin{background:var(--green);color:#fff}
+.node.cur .pin{background:var(--gold);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#fff}}
+.node .panel{margin:12px 4px 14px 0}
+.node.locked .panel{background:#f3f5f4}
+.node.locked .ntitle,.node.locked .ndesc{opacity:.75}
+.stage{font-family:var(--px);font-size:8px;color:var(--ink2)}
+.node.done .stage{color:var(--green2)}
+.ntitle{font-weight:700;font-size:20px;margin-top:6px;display:flex;gap:8px;align-items:center}
+.ndesc{font-size:16px;line-height:1.35;margin-top:4px;color:var(--ink2)}
+.here{font-family:var(--px);font-size:7px;background:var(--gold);border:2px solid var(--ink);padding:3px 4px 2px;margin-left:auto;white-space:nowrap}
+
+/* Trophäen */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 4px 0 0}
+.tro{background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 4px 8px;text-align:center}
+.tro .e{font-size:30px;height:40px;display:grid;place-items:center}
+.tro.off{background:#eef1ef}
+.tro.off .e{filter:grayscale(1) brightness(1.2);opacity:.3}
+.tro .n{font-family:var(--px);font-size:7px;line-height:1.5;margin-top:6px;min-height:22px}
+.tro .s{font-size:13px;color:var(--ink2);margin-top:2px;line-height:1.15}
+.tro.b{border-color:#9c6b3c;box-shadow:4px 4px 0 #9c6b3c}
+.tro.s2{border-color:#7f8c95;box-shadow:4px 4px 0 #7f8c95}
+.tro.g{border-color:var(--gold2);box-shadow:4px 4px 0 var(--gold2)}
+.tro.p{border-color:#8e6bd8;box-shadow:4px 4px 0 #8e6bd8}
+.tro.off{border-color:#b9c4be;box-shadow:4px 4px 0 #b9c4be}
+.rar{font-family:var(--px);font-size:6px;margin-top:4px;color:var(--ink2)}
+
+/* Ziele */
+.coinbig{font-family:var(--px);font-size:26px;color:var(--gold2);text-shadow:3px 3px 0 var(--ink);margin:8px 0}
+.goal .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.goal .name{font-weight:700;font-size:20px;display:flex;gap:8px;align-items:center}
+.goal .del{font-family:var(--px);font-size:12px;color:var(--coral2);padding:6px}
+.field{margin:12px 0}
+.field label{display:block;font-family:var(--px);font-size:8px;color:var(--ink2);margin:0 0 8px}
+.field input{width:100%;padding:12px;border:3px solid var(--ink);background:#fff;font-size:18px;border-radius:0;-webkit-appearance:none;appearance:none;box-shadow:inset 3px 3px 0 rgba(0,0,0,.06)}
+.field input:focus{outline:none;background:#fffbe6}
+.list-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:2px dashed var(--gray);font-size:17px}
+.list-row:last-child{border:0}
+.list-row span:last-child{font-family:var(--px);font-size:9px;color:var(--ink2);align-self:center;text-align:right}
+.chk{display:flex;gap:10px;align-items:center;margin:14px 0;font-size:17px}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+
+/* Nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:3px solid var(--ink);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:flex-end;z-index:20}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--px);font-size:7px;color:var(--ink2);padding:6px 0 4px}
+nav.tabs button .i{font-size:22px;filter:grayscale(1);opacity:.55;line-height:1}
+nav.tabs button.act{color:var(--ink)}
+nav.tabs button.act .i{filter:none;opacity:1}
+nav.tabs button.act:after{content:'';width:6px;height:6px;background:var(--ink);margin-top:1px}
+nav.tabs .sos{flex:none;width:66px;height:62px;background:var(--coral);color:#fff;font-size:12px;margin:-28px 4px 4px;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.2),inset 4px 4px 0 rgba(255,255,255,.3),4px 4px 0 var(--ink);justify-content:center;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+nav.tabs .sos:active{transform:translate(4px,4px);box-shadow:none}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(40,74,59,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
+.dialog{background:var(--panel);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);width:100%;max-width:440px;padding:20px 18px;max-height:90vh;overflow:auto;animation:popin .25s steps(4)}
+.dialog h3{font-family:var(--px);font-size:14px;line-height:1.6;margin:0 0 8px;font-weight:400;text-align:center}
+.dialog p{font-size:18px;line-height:1.35;margin:8px 0;text-align:center}
+@keyframes fade{from{opacity:0}}
+@keyframes popin{from{transform:scale(.6)}}
+.full{position:fixed;inset:0;background-color:var(--bg);z-index:40;overflow:auto;padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom))}
+.burst{font-size:64px;text-align:center;animation:bounce .8s steps(6)}
+@keyframes bounce{0%{transform:scale(.2)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.banner{font-family:var(--px);font-size:20px;text-align:center;color:var(--gold);text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink);margin:6px 0 12px;animation:flash .5s steps(2) 4}
+@keyframes flash{50%{opacity:.3}}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 14px;z-index:80;font-size:17px;display:flex;gap:10px;align-items:center;max-width:92vw;animation:drop .3s steps(3)}
+@keyframes drop{from{transform:translate(-50%,-40px)}}
+.float{position:fixed;font-family:var(--px);font-size:14px;color:var(--gold2);text-shadow:2px 2px 0 var(--ink);z-index:95;pointer-events:none;animation:rise 1.1s steps(8) forwards}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+.confetti{position:fixed;top:-12px;width:10px;height:10px;z-index:90;pointer-events:none;animation:fall linear forwards;border:2px solid var(--ink)}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* Boss */
+.arena{background:linear-gradient(180deg,#e9f6ff 0%,#e9f6ff 70%,#bfe9c9 70%);padding:16px 12px 10px;text-align:center}
+.bossname{display:flex;justify-content:space-between;align-items:center;font-family:var(--px);font-size:10px}
+.hp{height:22px;border:3px solid var(--ink);background:#fff;margin-top:8px;padding:2px}
+.hp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--coral) 0 9px,var(--coral2) 9px 12px);transition:width .4s steps(4)}
+.boss{margin:16px auto 6px;width:max-content}
+.boss.hit{animation:shake .3s steps(3)}
+@keyframes shake{25%{transform:translate(-6px,2px)}50%{transform:translate(6px,-2px)}75%{transform:translate(-3px,0)}}
+.boss.dead{animation:die 1s steps(6) forwards}
+@keyframes die{to{transform:scale(.2) translateY(40px);opacity:0}}
+.breath{display:flex;align-items:center;gap:12px;margin-top:14px}
+.breath .ring{width:84px;height:84px;flex:none;display:grid;place-items:center}
+.breath .ring i{display:block;width:84px;height:84px;background:var(--mint2);border:3px solid var(--ink);transform:scale(.45);transition:transform 4s linear;image-rendering:pixelated}
+.breath .txt{flex:1;text-align:left}
+.breath .txt b{font-family:var(--px);font-size:13px;font-weight:400;display:block}
+.breath .txt span{font-size:16px;color:var(--ink2)}
+.pups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pup{border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);padding:8px;text-align:left;font-size:15px;line-height:1.2;display:flex;gap:8px;align-items:center}
+.pup em{font-style:normal;font-size:22px}
+.pup small{display:block;font-family:var(--px);font-size:6px;color:var(--coral2);margin-top:4px}
+.pup:active{transform:translate(3px,3px);box-shadow:none}
+.pup.used{opacity:.4;filter:grayscale(1)}
+.small{font-size:14px;color:var(--ink2);line-height:1.35}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+'use strict';
+/* ================= Daten ================= */
+const KEY = 'rauchfrei-v1';
+const MIN = 60, HOUR = 3600, DAY = 86400, MONTH = 30.44*DAY, YEAR = 365.25*DAY;
+const LIFE_MIN_PER_CIG = 20; // Schätzung: UCL-Studie 2025 (Jackson et al., Addiction)
+const XP = {hour:1, check:25, ach:50, sos:30};
+
+const HEALTH = [
+  {t:20*MIN, e:'❤️', when:'20 Minuten', title:'Herz kommt zur Ruhe', d:'Puls und Blutdruck sinken wieder auf normale Werte.'},
+  {t:12*HOUR, e:'🫁', when:'12 Stunden', title:'Mehr Sauerstoff', d:'Das Kohlenmonoxid im Blut ist auf Normalwert gesunken – dein Blut transportiert wieder mehr Sauerstoff.'},
+  {t:2*DAY, e:'👃', when:'2 Tage', title:'Riechen & Schmecken', d:'Nervenenden beginnen sich zu erholen. Geruchs- und Geschmackssinn werden feiner.'},
+  {t:3*DAY, e:'🌬️', when:'3 Tage', title:'Nikotinfrei', d:'Das Nikotin ist abgebaut. Die Bronchien entspannen sich, Atmen fällt leichter. Der körperliche Entzug erreicht seinen Höhepunkt – ab hier wird es leichter.'},
+  {t:12*7*DAY, e:'🚶', when:'2–12 Wochen', title:'Durchblutung & Lunge', d:'Deine Durchblutung verbessert sich und die Lungenfunktion steigt. Treppen und Sport werden spürbar leichter.'},
+  {t:9*MONTH, e:'🍃', when:'1–9 Monate', title:'Freier atmen', d:'Husten und Kurzatmigkeit nehmen ab. Die Flimmerhärchen arbeiten wieder und reinigen die Lunge – weniger Infekte.'},
+  {t:YEAR, e:'💚', when:'1 Jahr', title:'Herz halb so gefährdet', d:'Dein Risiko für eine koronare Herzkrankheit ist nur noch etwa halb so hoch wie das eines Rauchers.'},
+  {t:5*YEAR, e:'🧠', when:'5 Jahre', title:'Schlaganfallrisiko sinkt', d:'Das Schlaganfallrisiko sinkt auf das Niveau von Nichtrauchern (nach 5–15 Jahren). Das Risiko für Mund-, Rachen-, Speiseröhren- und Blasenkrebs ist halbiert.'},
+  {t:10*YEAR, e:'🎗️', when:'10 Jahre', title:'Lungenkrebsrisiko halbiert', d:'Dein Lungenkrebsrisiko ist etwa halb so hoch wie das eines Rauchers. Auch Kehlkopf- und Bauchspeicheldrüsenkrebs werden unwahrscheinlicher.'},
+  {t:15*YEAR, e:'🏆', when:'15 Jahre', title:'Herz wie ein Nichtraucher', d:'Dein Risiko für koronare Herzkrankheit entspricht dem eines Menschen, der nie geraucht hat.'},
+];
+
+// r = Seltenheit: b Bronze, s Silber, g Gold, p Episch
+const ACH = [
+  {id:'t1', r:'b', e:'🌱', n:'Erster Tag', s:'24 Std. rauchfrei', v:x=>x.streak>=DAY},
+  {id:'t3', r:'b', e:'🌿', n:'Drei Tage', s:'Nikotin ist raus', v:x=>x.streak>=3*DAY},
+  {id:'t7', r:'s', e:'🍀', n:'Eine Woche', s:'7 Tage rauchfrei', v:x=>x.streak>=7*DAY},
+  {id:'t14', r:'s', e:'🌳', n:'Zwei Wochen', s:'14 Tage rauchfrei', v:x=>x.streak>=14*DAY},
+  {id:'t30', r:'g', e:'🌸', n:'Ein Monat', s:'30 Tage rauchfrei', v:x=>x.streak>=30*DAY},
+  {id:'t60', r:'g', e:'🌻', n:'Zwei Monate', s:'60 Tage rauchfrei', v:x=>x.streak>=60*DAY},
+  {id:'t100', r:'g', e:'💯', n:'100 Tage', s:'Dreistellig!', v:x=>x.streak>=100*DAY},
+  {id:'t182', r:'p', e:'🌈', n:'Halbes Jahr', s:'6 Monate rauchfrei', v:x=>x.streak>=182*DAY},
+  {id:'t365', r:'p', e:'👑', n:'Ein Jahr', s:'365 Tage rauchfrei', v:x=>x.streak>=365*DAY},
+  {id:'c20', r:'b', e:'🚭', n:'20 Kippen', s:'nicht geraucht', v:x=>x.cigs>=20},
+  {id:'c100', r:'s', e:'✋', n:'100 Kippen', s:'nicht geraucht', v:x=>x.cigs>=100},
+  {id:'c500', r:'g', e:'🧱', n:'500 Kippen', s:'nicht geraucht', v:x=>x.cigs>=500},
+  {id:'c1000', r:'p', e:'🗻', n:'1000 Kippen', s:'nicht geraucht', v:x=>x.cigs>=1000},
+  {id:'m10', r:'b', e:'🪙', n:'10 Coins', s:'10 € gespart', v:x=>x.money>=10},
+  {id:'m50', r:'s', e:'💶', n:'50 Coins', s:'50 € gespart', v:x=>x.money>=50},
+  {id:'m100', r:'g', e:'💰', n:'100 Coins', s:'100 € gespart', v:x=>x.money>=100},
+  {id:'m250', r:'g', e:'🏦', n:'250 Coins', s:'250 € gespart', v:x=>x.money>=250},
+  {id:'m500', r:'p', e:'💎', n:'500 Coins', s:'500 € gespart', v:x=>x.money>=500},
+  {id:'l1', r:'s', e:'⏳', n:'Extra-Leben', s:'1 Tag Lebenszeit gewonnen', v:x=>x.lifeMin>=1440},
+  {id:'l7', r:'p', e:'🕰️', n:'Extra-Woche', s:'1 Woche Lebenszeit gewonnen', v:x=>x.lifeMin>=7*1440},
+  {id:'k3', r:'b', e:'✅', n:'3er Combo', s:'3 Tage in Folge abgehakt', v:x=>x.kStreak>=3},
+  {id:'k7', r:'s', e:'🔥', n:'7er Combo', s:'7 Tage in Folge abgehakt', v:x=>x.kStreak>=7},
+  {id:'k30', r:'g', e:'⚡', n:'30er Combo', s:'30 Tage in Folge abgehakt', v:x=>x.kStreak>=30},
+  {id:'s1', r:'b', e:'⚔️', n:'Erster Sieg', s:'Ersten Craving-Boss besiegt', v:x=>x.sos>=1},
+  {id:'s10', r:'g', e:'🦸', n:'Boss-Jäger', s:'10 Craving-Bosse besiegt', v:x=>x.sos>=10},
+  {id:'g1', r:'s', e:'🎁', n:'Schatz geborgen', s:'Ein Sparziel erreicht', v:x=>x.goalsDone>=1},
+];
+const RAR = {b:['b','BRONZE'], s:['s2','SILBER'], g:['g','GOLD'], p:['p','EPISCH']};
+
+const TITLES = [[1,'Neuling'],[2,'Rauchfrei-Rookie'],[3,'Lungen-Lehrling'],[5,'Atem-Abenteurer'],[7,'Frischluft-Ritter'],[10,'Willens-Krieger'],[13,'Nikotin-Bezwinger'],[16,'Luft-Legende'],[20,'Grandmaster']];
+
+const QUOTES = [
+  'Jeder rauchfreie Tag ist ein Level-Up für deinen Körper.',
+  'Du musst nicht perfekt spielen – nur heute rauchfrei.',
+  'Dein Körper sammelt gerade Lebenspunkte.',
+  'Das Verlangen ist nur ein Mini-Boss. Du bist der Held.',
+  'Kleine Schritte, große Combo.',
+  'Du bist stärker als jede Zigarette.',
+  'Mit jedem Atemzug lädt deine Ausdauer-Leiste.',
+  'Stolz auf dich, {name}!',
+  'Jeder Tag zählt. Und du zählst ihn.',
+  'Ein Craving dauert ein paar Minuten. Deine Freiheit: Endgame.',
+  'Heute ist ein guter Tag, um rauchfrei zu sein.',
+  'Du machst das richtig gut, {name}.',
+];
+
+const POWERUPS = [
+  {e:'💧', n:'Glas Wasser trinken', dmg:15},
+  {e:'🚶', n:'Kurz rausgehen', dmg:20},
+  {e:'🍬', n:'Kaugummi / Snack', dmg:15},
+  {e:'🪥', n:'Zähne putzen', dmg:20},
+  {e:'🏋️', n:'10 Kniebeugen', dmg:20},
+  {e:'💬', n:'Jemandem schreiben', dmg:15},
+  {e:'🧊', n:'Kaltes Wasser ins Gesicht', dmg:15},
+  {e:'🎧', n:'Lieblingslied hören', dmg:15},
+];
+
+const defaultState = () => ({
+  v:1, setup:false, name:'Aaron', sound:true, level:1,
+  quit:null, firstQuit:null, pastSec:0,
+  perDay:4, pouchPrice:12, cigsPerPouch:60, extras:0,
+  checkins:{}, relapses:[], goals:[], unlocked:{}, sos:0,
+});
+
+let S = load();
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign(defaultState(), JSON.parse(raw)); }catch(e){}
+  return defaultState();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ================= Helfer ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n);
+const num = n => new Intl.NumberFormat('de-DE').format(n);
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const costPerCig = () => (S.pouchPrice + (+S.extras||0)) / Math.max(1, S.cigsPerPouch);
+const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtDate = d => d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+const pctStr = p => (Math.min(100,p*100)).toFixed(1).replace('.',',') + ' %';
+
+function fmtLife(min){
+  min = Math.floor(min);
+  if(min < 60) return `${min} Min`;
+  const h = Math.floor(min/60);
+  if(h < 24) return `${h}h ${min%60}m`;
+  const d = Math.floor(h/24);
+  return `${d}T ${h%24}h`;
+}
+function fmtDur(sec){
+  const units=[[YEAR,'Jahr','Jahre'],[MONTH,'Monat','Monate'],[7*DAY,'Woche','Wochen'],[DAY,'Tag','Tage'],[HOUR,'Stunde','Stunden'],[MIN,'Minute','Minuten']];
+  for(const [u,s,p] of units){ if(sec>=u){ const n=Math.round(sec/u); return `${n} ${n===1?s:p}`; } }
+  return 'wenige Sekunden';
+}
+function firstCheckDay(){
+  const q = new Date(S.firstQuit || S.quit);
+  const d = startOfDay(q); if(q.getHours() >= 6) d.setDate(d.getDate()+1); // erster voller rauchfreier Tag
+  return d;
+}
+function checkStreak(){
+  let d = startOfDay(new Date()), n = 0;
+  if(!S.checkins[dkey(d)]) d.setDate(d.getDate()-1);
+  while(S.checkins[dkey(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function stats(){
+  const streak = Math.max(0, (Date.now() - new Date(S.quit).getTime())/1000);
+  const total = streak + (S.pastSec||0);
+  const cigs = total/DAY*S.perDay;
+  const money = cigs*costPerCig();
+  const kTotal = Object.keys(S.checkins).length, nAch = Object.keys(S.unlocked).length;
+  const xp = Math.floor(total/HOUR)*XP.hour + kTotal*XP.check + nAch*XP.ach + S.sos*XP.sos;
+  return {streak, total, cigs:Math.floor(cigs), money, lifeMin:Math.floor(cigs)*LIFE_MIN_PER_CIG,
+    kStreak:checkStreak(), kTotal, sos:S.sos, nAch, xp, goalsDone:S.goals.filter(g=>money>=g.amount).length};
+}
+// Level L erreicht man bei 50*(L-1)*L XP
+const xpFor = L => 50*(L-1)*L;
+function levelOf(xp){ let L=1; while(xp >= xpFor(L+1)) L++; return L; }
+function titleOf(L){ let t=TITLES[0][1]; for(const [l,n] of TITLES) if(L>=l) t=n; return t; }
+
+/* ================= Pixel-Sprites ================= */
+function sprite(cells, w, h, scale){
+  return `<svg class="sprite" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}">${cells.map(([x,y,c])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`).join('')}</svg>`;
+}
+function plantStage(days){ return days<1?0 : days<3?1 : days<14?2 : days<60?3 : 4; }
+const STAGE_NAMES = ['SAMEN','KEIMLING','PFLÄNZCHEN','BUSCH','BLÜTE'];
+function plantSVG(stage, scale){
+  const W=16, H=22, c=[]; const put=(x,y,col)=>c.push([x,y,col]);
+  const O='#284a3b', P='#e08a4a', P2='#b8652e', L='#7fd49a', L2='#3a9a5f';
+  // Topf
+  for(let x=2;x<=13;x++){ put(x,15,O); put(x,16, x===2||x===13?O:(x<5?'#f2a66b':P)); }
+  for(let y=17;y<=21;y++){ const a=3+(y>19?1:0), b=12-(y>19?1:0);
+    for(let x=a;x<=b;x++) put(x,y, x===a||x===b||y===21?O:(x>b-2?P2:P)); }
+  for(let x=3;x<=12;x++) put(x,14, x===3||x===12?O:'#6b4a2e');
+  if(stage===0){ put(7,13,'#8b5a2b'); put(8,13,'#8b5a2b'); put(7,12,O); put(8,12,'#a8743f'); return sprite(c,W,H,scale); }
+  const h=[0,3,6,9,12][stage], top=14-h;
+  for(let y=13;y>=top;y--){ put(7,y,L2); put(8,y,y%2?L2:'#4fb070'); }
+  const leaf=(y,left)=>{ if(left){ put(6,y,L); put(5,y,L); put(4,y-1,L); put(5,y-1,L2); put(3,y-1,L2);} else { put(9,y,L); put(10,y,L); put(11,y-1,L); put(10,y-1,L2); put(12,y-1,L2);} };
+  for(let i=0, y=12; y>top+1; y-=3, i++) leaf(y, i%2===0);
+  // Spitze
+  put(6,top,L); put(9,top,L); put(5,top-1,L2); put(10,top-1,L2); put(6,top-1,L); put(9,top-1,L);
+  if(stage===4){ const f='#ff7b6b';
+    put(7,top-1,'#ffcf47'); put(8,top-1,'#ffcf47'); put(7,top-2,'#ffcf47'); put(8,top-2,'#ffcf47');
+    [[6,top-2],[9,top-2],[7,top-3],[8,top-3],[6,top-1+0],[9,top-1+0],[7,top],[8,top]].forEach(([x,y])=>put(x,y,f)); }
+  return sprite(c.filter(([x,y])=>y>=0),W,H,scale);
+}
+const BOSS = [
+  '......XXXX......',
+  '...XXXXXXXXX.XX.',
+  '..XXXXXXXXXXXXXX',
+  '.XXXXXXXXXXXXXXX',
+  '.XXDDXXXXXXDDXXX',
+  'XXXXXDXXXXDXXXXX',
+  'XXXWWEXXXXEWWXXX',
+  'XXXWWEXXXXEWWXXX',
+  'XXXXXXXXXXXXXXXX',
+  'XXXXXMMMMMMXXXXX',
+  '.XXXXMTXXTMXXXX.',
+  '.XXXXXXXXXXXXXX.',
+  '..XXX.XXXX.XXX..',
+  '...X...XX...X...',
+];
+function bossSVG(scale){
+  const col={X:'#a7b3ad',D:'#284a3b',W:'#ffffff',E:'#284a3b',M:'#d9574a',T:'#ffffff'}, c=[];
+  BOSS.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(col[ch]) c.push([x,y,col[ch]]); }));
+  // Schatten-Kante
+  BOSS.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(ch==='X' && (r[x+1]!=='X' && r[x+1]!=='D')) c.push([x,y,'#8a9791']); }));
+  return sprite(c,16,14,scale);
+}
+
+/* ================= Sound (8-Bit) ================= */
+let AC=null;
+function sfx(name){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const seq = {check:[[523,.07],[659,.07],[784,.12]], unlock:[[523,.08],[659,.08],[784,.08],[1047,.22]],
+      level:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.08],[1319,.3]], hit:[[180,.05],[120,.09]], win:[[784,.1],[988,.1],[1175,.1],[1568,.3]],
+      tap:[[880,.04]], sad:[[392,.15],[330,.15],[262,.3]]}[name] || [];
+    let t = AC.currentTime;
+    for(const [f,d] of seq){ const o=AC.createOscillator(), g=AC.createGain(); o.type=name==='hit'?'sawtooth':'square'; o.frequency.value=f;
+      g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d); t+=d; }
+  }catch(e){}
+}
+
+/* ================= Belohnungen ================= */
+let queue = [];
+function checkUnlocks(silent){
+  let x = stats(), fresh = [];
+  for(const a of ACH){ if(!S.unlocked[a.id] && a.v(x)){ S.unlocked[a.id] = new Date().toISOString(); fresh.push({type:'ach',a}); } }
+  x = stats();
+  const L = levelOf(x.xp);
+  if(L > (S.level||1)){ if(!silent) fresh.push({type:'lvl',L}); S.level = L; }
+  if(fresh.length){ save(); if(!silent){ queue.push(...fresh); if(!$('#layer').innerHTML) nextReward(); } }
+}
+function nextReward(){
+  const it = queue.shift(); if(!it){ render(); return; }
+  confetti();
+  if(it.type==='lvl'){
+    sfx('level');
+    dialog(`<div class="banner">LEVEL UP!</div><div class="center" style="margin:6px auto">${plantSVG(plantStage(stats().streak/DAY),6)}</div>
+      <h3>LEVEL ${it.L}</h3><p>Du bist jetzt <b>${titleOf(it.L)}</b>, ${esc(S.name)}!</p><div class="gap"></div>
+      <button class="btn gold" onclick="closeLayer();setTimeout(nextReward,200)">WEITER ▶</button>`);
+  } else {
+    const a = it.a; sfx('unlock');
+    dialog(`<div class="banner">TROPHÄE!</div><div class="burst">${a.e}</div>
+      <h3>${a.n}</h3><p>${a.s}</p><p class="px" style="font-size:9px;color:var(--gold2)">${RAR[a.r][1]} · +${XP.ach} XP</p><div class="gap"></div>
+      <button class="btn" onclick="closeLayer();setTimeout(nextReward,200)">EINSAMMELN ▶</button>`);
+  }
+}
+function confetti(){
+  const colors=['#58bd7d','#ffcf47','#ff7b6b','#cfeaff','#c9efd6','#ffffff'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw'; c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.4)+'s';
+    c.style.animationTimingFunction=`steps(${12+Math.floor(Math.random()*10)})`;
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4000);
+  }
+}
+function floatText(txt, el){
+  const r = el ? el.getBoundingClientRect() : {left:innerWidth/2-40, top:innerHeight/2};
+  const f=document.createElement('div'); f.className='float'; f.textContent=txt;
+  f.style.left=(r.left+(r.width||0)/2-30)+'px'; f.style.top=r.top+'px';
+  document.body.appendChild(f); setTimeout(()=>f.remove(),1200);
+}
+
+/* ================= Layer / Toast ================= */
+function dialog(html){ $('#layer').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeLayer()"><div class="dialog">${html}</div></div>`; }
+function closeLayer(){ $('#layer').innerHTML=''; stopBoss(); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+
+/* ================= Navigation ================= */
+let tab='home', calMonth=null;
+function go(t){ sfx('tap'); tab=t; render(); window.scrollTo(0,0); }
+function render(){
+  if(!S.setup){ $('#app').innerHTML = viewSetup(); return; }
+  const views = {home:viewHome, health:viewHealth, ach:viewAch, goals:viewGoals, settings:viewSettings};
+  $('#app').innerHTML = `<div class="wrap">${hudHTML()}${views[tab]()}</div>` + navHTML();
+  tick();
+}
+function hudHTML(){
+  const x = stats(), L = levelOf(x.xp), a = xpFor(L), b = xpFor(L+1);
+  return `<div class="hud"><div class="av">${plantSVG(plantStage(x.streak/DAY),2)}</div>
+    <div class="mid"><div class="nm">${esc(S.name.toUpperCase())} <span class="lv">LV ${L}</span></div>
+      <div class="ttl">${titleOf(L)}</div>
+      <div class="xpbar"><i style="width:${(x.xp-a)/(b-a)*100}%"></i><span>${num(x.xp-a)} / ${num(b-a)} XP</span></div></div>
+    <button class="gear" onclick="go('${tab==='settings'?'home':'settings'}')" aria-label="Einstellungen">${tab==='settings'?'✕':'⚙️'}</button></div>`;
+}
+function navHTML(){
+  const b=(id,i,l)=>`<button class="${tab===id?'act':''}" onclick="go('${id}')"><span class="i">${i}</span>${l}</button>`;
+  return `<nav class="tabs">${b('home','🏠','HEUTE')}${b('health','🗺️','KÖRPER')}<button class="sos" onclick="openBoss()">SOS</button>${b('ach','🏆','TROPHÄEN')}${b('goals','💰','SCHATZ')}</nav>`;
+}
+
+/* ================= Ansichten ================= */
+function viewSetup(){
+  const def = S.quit ? new Date(S.quit) : new Date(2026,10,22,22,0);
+  return `<div class="wrap">
+    <div class="panel center" style="margin-top:24px;padding:26px 14px">
+      <div style="display:flex;justify-content:center">${plantSVG(1,6)}</div>
+      <div class="px" style="font-size:16px;margin-top:16px">RAUCHFREI</div>
+      <div class="px" style="font-size:9px;color:var(--ink2);margin-top:10px;animation:flash 1s steps(2) infinite">PRESS START</div>
+    </div>
+    <div class="panel"><span class="ptitle">NEUES SPIEL</span>
+      <div class="field"><label>SPIELERNAME</label><input id="f-name" value="${esc(S.name)}"></div>
+      <div class="field"><label>LETZTE ZIGARETTE</label><input id="f-quit" type="datetime-local" value="${toLocalInput(def)}"></div>
+      <div class="field"><label>ZIGARETTEN PRO TAG (VORHER)</label><input id="f-perday" type="number" inputmode="decimal" value="${S.perDay}"></div>
+      <div class="field"><label>PREIS TABAK-PÄCKCHEN (€)</label><input id="f-price" type="number" inputmode="decimal" step="0.01" value="${S.pouchPrice}"></div>
+      <div class="field"><label>REICHT FÜR WIE VIELE ZIGARETTEN?</label><input id="f-per" type="number" inputmode="numeric" value="${S.cigsPerPouch}"></div>
+      <div class="field"><label>PAPERS, FILTER ETC. PRO PÄCKCHEN (€)</label><input id="f-extras" type="number" inputmode="decimal" step="0.01" value="${S.extras}"></div>
+      <label class="chk"><input id="f-back" type="checkbox" checked> Vergangene Tage schon abhaken</label>
+      <button class="btn gold" onclick="doSetup()">▶ SPIEL STARTEN</button>
+    </div>
+    <p class="small center">Alle Daten bleiben nur auf deinem Handy.</p></div>`;
+}
+function readNum(id, fb){ const v=parseFloat(String($(id).value).replace(',','.')); return isFinite(v)&&v>=0?v:fb; }
+function doSetup(){
+  const q = new Date($('#f-quit').value);
+  if(isNaN(q)) return toast('Bitte ein gültiges Datum wählen');
+  if(q > new Date()) return toast('Der Zeitpunkt liegt in der Zukunft 🙂');
+  S.name = $('#f-name').value.trim() || 'Held';
+  S.quit = S.firstQuit = q.toISOString();
+  S.perDay = readNum('#f-perday',4); S.pouchPrice = readNum('#f-price',12);
+  S.cigsPerPouch = Math.max(1,readNum('#f-per',60)); S.extras = readNum('#f-extras',0);
+  if($('#f-back').checked){ const d=firstCheckDay(), today=startOfDay(new Date()); while(d<today){ S.checkins[dkey(d)]=true; d.setDate(d.getDate()+1); } }
+  S.setup = true; save(); checkUnlocks(true); sfx('win'); render();
+  toast('🎮 Spiel gestartet!');
+}
+
+function viewHome(){
+  const x = stats();
+  const q = QUOTES[Math.floor(Date.now()/1000/DAY) % QUOTES.length].replace('{name}', S.name);
+  const done = !!S.checkins[dkey(new Date())];
+  const next = HEALTH.find(h=>x.streak < h.t);
+  const goal = S.goals.find(g=>x.money < g.amount);
+  const st = plantStage(x.streak/DAY);
+  return `
+  <div class="panel hero"><span class="ptitle">RAUCHFREI</span>
+    <div class="plantbox">${plantSVG(st,5)}<div class="cap">${STAGE_NAMES[st]}</div></div>
+    <div class="cnt"><div class="big" id="lv-days">0</div><div class="unit" id="lv-unit">TAGE</div>
+      <div class="clock"><div><b id="lv-h">00</b><small>STD</small></div><div><b id="lv-m">00</b><small>MIN</small></div><div><b id="lv-s">00</b><small>SEK</small></div></div></div>
+  </div>
+  <div class="quote">„${esc(q)}“</div>
+
+  <div class="panel"><span class="ptitle gold">★ TAGES-QUEST</span>
+    <div class="quest ${done?'done':''}" style="margin-top:8px"><div class="ico">${done?'✓':'❗'}</div>
+      <div><div class="q1">${done?'Quest erfüllt!':'Bleib heute rauchfrei'}</div>
+      <div class="q2">${done?'Komm morgen wieder.':'Abhaken, wenn der Tag geschafft ist.'}</div>
+      <div style="display:flex;gap:12px;margin-top:6px"><span class="reward">+${XP.check} XP</span><span class="combo">🔥 ${x.kStreak}ER COMBO</span></div></div></div>
+    ${done?'':`<button class="btn gold" id="claim" onclick="checkToday(this)">✓ RAUCHFREI – EINLÖSEN</button>`}
+    ${calendarHTML()}
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k"><em>🪙</em>COINS</div><div class="v" id="lv-money">–</div></div>
+    <div class="stat"><div class="k"><em>🚭</em>NICHT GERAUCHT</div><div class="v" id="lv-cigs">–</div></div>
+    <div class="stat"><div class="k"><em>❤️</em>EXTRA-LEBEN*</div><div class="v" id="lv-life">–</div></div>
+    <div class="stat"><div class="k"><em>🏆</em>TROPHÄEN</div><div class="v">${x.nAch}/${ACH.length}</div></div>
+  </div>
+
+  ${next ? `<div class="panel sky" onclick="go('health')"><span class="ptitle">NÄCHSTE STAGE</span>
+    <div class="ntitle" style="margin-top:8px"><span>${next.e}</span>${next.title}</div>
+    <div class="seg"><i id="lv-nextbar" style="width:0"></i></div><div class="pct" id="lv-nextpct"></div></div>`:''}
+
+  ${goal ? `<div class="panel" onclick="go('goals')"><span class="ptitle">SCHATZ-ZIEL</span>
+    <div class="ntitle" style="margin-top:8px"><span>🎁</span>${esc(goal.name)}</div>
+    <div class="seg gold"><i style="width:${Math.min(100,x.money/goal.amount*100)}%"></i></div>
+    <div class="pct">${eur(x.money)} / ${eur(goal.amount)}</div></div>`
+  : `<div class="panel" onclick="go('goals')"><span class="ptitle">SCHATZ-ZIEL</span><div class="ntitle" style="margin-top:8px"><span>🎁</span>Ziel festlegen</div><div class="hint">Wofür sammelst du deine Coins?</div></div>`}
+
+  <button class="btn link" onclick="openRelapse()">ICH HATTE EINEN AUSRUTSCHER</button>
+  <p class="small center">* Geschätzte gewonnene Lebenszeit: ca. ${LIFE_MIN_PER_CIG} Min. pro nicht gerauchter Zigarette (University College London, 2025).</p>`;
+}
+
+function calendarHTML(){
+  const now = new Date();
+  if(!calMonth) calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const first = firstCheckDay(), today = startOfDay(now);
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const startWd = (new Date(y,m,1).getDay()+6)%7, days = new Date(y,m+1,0).getDate();
+  let cells = ['MO','DI','MI','DO','FR','SA','SO'].map(d=>`<div class="dn">${d}</div>`).join('');
+  for(let i=0;i<startWd;i++) cells += '<div class="d empty"></div>';
+  for(let d=1; d<=days; d++){
+    const dt=new Date(y,m,d), k=dkey(dt), can=dt>=first && dt<=today;
+    const cls=['d', can?'can':'', S.checkins[k]?'on':'', +dt===+today?'today':''].join(' ');
+    cells += `<div class="${cls}" ${can?`onclick="toggleDay('${k}')"`:''}>${S.checkins[k]?'✓':d}</div>`;
+  }
+  const canPrev = new Date(y,m,1) > first, canNext = new Date(y,m+1,1) <= today;
+  return `<div class="calhead"><button onclick="shiftMonth(-1)" ${canPrev?'':'style="visibility:hidden"'}>◀</button>
+      <b>${calMonth.toLocaleDateString('de-DE',{month:'long',year:'numeric'}).toUpperCase()}</b>
+      <button onclick="shiftMonth(1)" ${canNext?'':'style="visibility:hidden"'}>▶</button></div>
+    <div class="cal">${cells}</div><p class="hint center">Vergessen? Tippe auf einen Tag zum Nachtragen.</p>`;
+}
+function shiftMonth(n){ sfx('tap'); calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+n, 1); render(); }
+function checkToday(el){
+  S.checkins[dkey(new Date())] = true; save(); sfx('check'); confetti(); floatText(`+${XP.check} XP`, el);
+  setTimeout(()=>{ render(); checkUnlocks(); }, 500);
+}
+function toggleDay(k){
+  const on = !S.checkins[k];
+  if(on) S.checkins[k]=true; else delete S.checkins[k];
+  save(); sfx(on?'check':'tap'); render(); checkUnlocks();
+}
+
+function viewHealth(){
+  const x = stats(); const cur = HEALTH.findIndex(h=>x.streak < h.t);
+  return `<div class="pagehead"><h2>WELTKARTE</h2><p>Was in deinem Körper passiert. Jede Stage schaltet sich frei, je länger du rauchfrei bist.</p></div>
+  <div class="map">${HEALTH.map((h,i)=>{
+    const p=Math.min(1,x.streak/h.t), done=p>=1, isCur=i===cur;
+    return `<div class="node ${done?'done':isCur?'cur':'locked'}"><div class="pin">${done?'✓':i+1}</div>
+      <div class="panel ${isCur?'sky':''}"><div class="stage">STAGE ${i+1} · ${h.when.toUpperCase()}${done?' · CLEAR':''}</div>
+      <div class="ntitle"><span>${done||isCur?h.e:'🔒'}</span>${h.title}${isCur?'<span class="here">DU BIST HIER</span>':''}</div>
+      <div class="ndesc">${h.d}</div>
+      ${done?'':`<div class="seg"><i data-hbar="${i}" style="width:${p*100}%"></i></div><div class="pct" data-hpct="${i}"></div>`}</div></div>`;}).join('')}</div>
+  <p class="small">Quellen: WHO, Deutsche Krebshilfe, American Cancer Society. Durchschnittswerte – jeder Körper ist etwas anders.</p>`;
+}
+
+function viewAch(){
+  const n = Object.keys(S.unlocked).length;
+  return `<div class="pagehead"><h2>TROPHÄEN</h2><p>${n} von ${ACH.length} freigeschaltet · je +${XP.ach} XP</p></div>
+  <div class="seg gold" style="margin:12px 4px 0 0"><i style="width:${n/ACH.length*100}%"></i></div>
+  <div class="tgrid">${ACH.map(a=>{const u=S.unlocked[a.id];
+    return `<button class="tro ${u?RAR[a.r][0]:'off'}" onclick="achInfo('${a.id}')"><div class="e">${a.e}</div><div class="n">${u?a.n.toUpperCase():'???'}</div><div class="s">${a.s}</div><div class="rar">${RAR[a.r][1]}</div></button>`}).join('')}</div>`;
+}
+function achInfo(id){
+  sfx('tap');
+  const a = ACH.find(a=>a.id===id), u = S.unlocked[id];
+  dialog(`<div class="burst" style="${u?'':'filter:grayscale(1);opacity:.35'}">${a.e}</div><h3>${u?a.n.toUpperCase():'???'}</h3><p>${a.s}</p>
+    <p class="px" style="font-size:9px;color:var(--ink2)">${RAR[a.r][1]}</p>
+    <p><b>${u?'Freigeschaltet am '+fmtDate(new Date(u)):'Noch gesperrt – bleib dran!'}</b></p><div class="gap"></div>
+    <button class="btn mint" onclick="closeLayer()">OK</button>`);
+}
+
+function viewGoals(){
+  const x = stats(), pd = S.perDay*costPerCig();
+  return `<div class="pagehead"><h2>SCHATZKAMMER</h2><p>Jede nicht gerauchte Zigarette bringt Coins. Wofür sammelst du?</p></div>
+  <div class="panel center"><span class="ptitle">DEINE COINS</span><div class="coinbig" id="lv-money2">–</div>
+    <div class="pct">+${eur(pd)} / TAG · ${eur(pd*30.44)} / MONAT · ${eur(pd*365.25)} / JAHR</div></div>
+  ${S.goals.map(g=>{
+    const p=Math.min(1,x.money/g.amount), done=p>=1, eta=new Date(Date.now()+Math.ceil((g.amount-x.money)/pd)*DAY*1000);
+    return `<div class="panel goal"><div class="top"><div class="name"><span>${done?'🎉':'🎁'}</span>${esc(g.name)}</div><button class="del" onclick="delGoal('${g.id}')" aria-label="Löschen">✕</button></div>
+      <div class="seg gold"><i style="width:${p*100}%"></i></div>
+      <div class="pct">${eur(Math.min(x.money,g.amount))} / ${eur(g.amount)} · ${Math.floor(p*100)} %</div>
+      <div class="hint">${done?'Schatz geborgen! Gönn es dir – du hast es dir verdient. 💚':`Voraussichtlich am ${fmtDate(eta)} erreicht`}</div></div>`;}).join('')}
+  <div class="panel"><span class="ptitle">NEUES ZIEL</span>
+    <div class="field" style="margin-top:12px"><label>WOFÜR SAMMELST DU?</label><input id="g-name" placeholder="z. B. Neue Sneaker, Konzertticket …"></div>
+    <div class="field"><label>BETRAG (€)</label><input id="g-amt" type="number" inputmode="decimal" placeholder="z. B. 120"></div>
+    <button class="btn gold" onclick="addGoal()">+ ZIEL HINZUFÜGEN</button></div>`;
+}
+function addGoal(){
+  const name=$('#g-name').value.trim(), amt=readNum('#g-amt',0);
+  if(!name || !amt) return toast('Bitte Name und Betrag eingeben');
+  S.goals.push({id:Date.now().toString(36), name, amount:amt}); save(); sfx('check'); render(); checkUnlocks();
+  toast('🎁 Ziel angelegt!');
+}
+function delGoal(id){
+  const g = S.goals.find(g=>g.id===id);
+  dialog(`<h3>ZIEL LÖSCHEN?</h3><p>„${esc(g.name)}“ wird entfernt.</p><div class="gap"></div>
+    <button class="btn danger" onclick="S.goals=S.goals.filter(g=>g.id!=='${id}');save();closeLayer();render()">LÖSCHEN</button>
+    <div class="gap"></div><button class="btn mint" onclick="closeLayer()">ABBRECHEN</button>`);
+}
+
+function viewSettings(){
+  const x = stats();
+  return `<div class="pagehead"><h2>OPTIONEN</h2></div>
+  <div class="panel"><span class="ptitle">SPIELER</span>
+    <div class="field" style="margin-top:12px"><label>NAME</label><input id="s-name" value="${esc(S.name)}"></div>
+    <div class="field"><label>LETZTE ZIGARETTE (AKTUELLE SERIE)</label><input id="s-quit" type="datetime-local" value="${toLocalInput(new Date(S.quit))}"></div>
+    <div class="field"><label>ZIGARETTEN PRO TAG (VORHER)</label><input id="s-perday" type="number" inputmode="decimal" value="${S.perDay}"></div>
+    <div class="field"><label>PREIS TABAK-PÄCKCHEN (€)</label><input id="s-price" type="number" inputmode="decimal" step="0.01" value="${S.pouchPrice}"></div>
+    <div class="field"><label>REICHT FÜR WIE VIELE ZIGARETTEN?</label><input id="s-per" type="number" inputmode="numeric" value="${S.cigsPerPouch}"></div>
+    <div class="field"><label>PAPERS, FILTER ETC. PRO PÄCKCHEN (€)</label><input id="s-extras" type="number" inputmode="decimal" step="0.01" value="${S.extras}"></div>
+    <label class="chk"><input id="s-sound" type="checkbox" ${S.sound?'checked':''}> 8-Bit-Sounds</label>
+    <p class="hint">Aktuell: ${eur(costPerCig())} pro Zigarette.</p><div class="gap"></div>
+    <button class="btn" onclick="saveSettings()">SPEICHERN</button></div>
+  <div class="panel"><span class="ptitle">STATISTIK</span><div style="height:8px"></div>
+    <div class="list-row"><span>Rauchfrei seit (erstes Mal)</span><span>${new Date(S.firstQuit).toLocaleDateString('de-DE')}</span></div>
+    <div class="list-row"><span>Rauchfreie Zeit gesamt</span><span>${fmtLife(x.total/60)}</span></div>
+    <div class="list-row"><span>Erfahrung</span><span>${num(x.xp)} XP</span></div>
+    <div class="list-row"><span>Tage abgehakt</span><span>${x.kTotal}</span></div>
+    <div class="list-row"><span>Bosse besiegt</span><span>${S.sos}</span></div>
+    <div class="list-row"><span>Continues</span><span>${S.relapses.length}</span></div></div>
+  <div class="panel"><span class="ptitle">SPIELSTAND</span>
+    <p class="hint" style="margin:10px 0 12px">Deine Daten liegen nur auf diesem Handy. Mit einer Sicherung kannst du sie auf ein neues Handy übertragen.</p>
+    <div class="row"><button class="btn mint" onclick="exportData()">EXPORT</button><button class="btn mint" onclick="importData()">IMPORT</button></div></div>
+  <div class="panel"><span class="ptitle">GEFAHRENZONE</span><div style="height:8px"></div>
+    <button class="btn white" onclick="openRelapse()">AUSRUTSCHER EINTRAGEN</button><div class="gap"></div>
+    <button class="btn danger" onclick="askReset()">ALLES ZURÜCKSETZEN</button></div>
+  <p class="small center">Rauchfrei · Version 2.0</p>`;
+}
+function saveSettings(){
+  const q = new Date($('#s-quit').value);
+  if(isNaN(q) || q > new Date()) return toast('Bitte einen gültigen Zeitpunkt wählen');
+  S.name = $('#s-name').value.trim() || S.name;
+  S.quit = q.toISOString();
+  if(!S.relapses.length || q < new Date(S.firstQuit)) S.firstQuit = S.quit;
+  S.perDay = readNum('#s-perday',S.perDay); S.pouchPrice = readNum('#s-price',S.pouchPrice);
+  S.cigsPerPouch = Math.max(1,readNum('#s-per',S.cigsPerPouch)); S.extras = readNum('#s-extras',S.extras);
+  S.sound = $('#s-sound').checked;
+  save(); toast('💾 Gespeichert'); go('home'); checkUnlocks();
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const file = new File([blob], `rauchfrei-spielstand-${dkey(new Date())}.json`, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file]}).catch(()=>{});
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); }
+}
+function importData(){
+  const i=document.createElement('input'); i.type='file'; i.accept='application/json,.json';
+  i.onchange=async()=>{ try{ const d=JSON.parse(await i.files[0].text()); if(!d.quit) throw 0;
+    S=Object.assign(defaultState(),d); save(); go('home'); toast('✅ Spielstand geladen'); }catch(e){ toast('Datei konnte nicht gelesen werden'); } };
+  i.click();
+}
+function askReset(){
+  dialog(`<h3>WIRKLICH ALLES LÖSCHEN?</h3><p>Alle Tage, XP, Trophäen, Ziele und Statistiken werden gelöscht. Das kann nicht rückgängig gemacht werden.</p><div class="gap"></div>
+    <button class="btn danger" onclick="localStorage.removeItem(KEY);S=defaultState();closeLayer();tab='home';render()">JA, ALLES LÖSCHEN</button>
+    <div class="gap"></div><button class="btn mint" onclick="closeLayer()">ABBRECHEN</button>`);
+}
+
+/* ================= Ausrutscher = Continue ================= */
+function openRelapse(){
+  sfx('sad');
+  dialog(`<h3>CONTINUE?</h3><div class="center" style="display:flex;justify-content:center;margin:8px 0">${plantSVG(1,5)}</div>
+    <p>Hey ${esc(S.name)}, jeder Held fällt mal. Ein Ausrutscher ist kein Game Over – die meisten brauchen mehrere Anläufe.</p>
+    <p><b>Deine XP, Coins und Trophäen bleiben.</b> Nur die Tages-Serie startet neu.</p>
+    <div class="field"><label>WANN WAR DIE ZIGARETTE?</label><input id="r-time" type="datetime-local" value="${toLocalInput(new Date())}"></div>
+    <button class="btn gold" onclick="doRelapse()">▶ WEITERSPIELEN</button><div class="gap"></div>
+    <button class="btn mint" onclick="closeLayer()">ABBRECHEN</button>`);
+}
+function doRelapse(){
+  const t = new Date($('#r-time').value), q = new Date(S.quit);
+  if(isNaN(t) || t > new Date()) return toast('Bitte einen gültigen Zeitpunkt wählen');
+  if(t < q) return toast('Der Zeitpunkt liegt vor deiner aktuellen Serie');
+  S.pastSec = (S.pastSec||0) + (t-q)/1000;
+  S.relapses.push({at:t.toISOString(), streakSec:(t-q)/1000});
+  S.quit = t.toISOString();
+  delete S.checkins[dkey(t)];
+  save(); closeLayer(); go('home'); sfx('win');
+  toast('🌱 Neuer Run. Du schaffst das!');
+}
+
+/* ================= SOS = Boss-Kampf ================= */
+const BOSS_HP = 100, BOSS_TIME = 180; // Craving-Welle: ca. 3 Minuten
+const PHASES=[['EINATMEN',4,1],['HALTEN',4,1],['AUSATMEN',6,.45]];
+let boss = null;
+function openBoss(){
+  stopBoss(); sfx('hit');
+  boss = {hp:BOSS_HP, start:Date.now(), used:{}, timers:[]};
+  $('#layer').innerHTML = `<div class="full"><div class="wrap">
+    <div class="panel arena"><span class="ptitle" style="background:var(--coral2)">⚠ BOSS-KAMPF</span>
+      <div class="bossname"><span>CRAVING</span><span id="b-hpt">${BOSS_HP}/${BOSS_HP} HP</span></div>
+      <div class="hp"><i id="b-hp" style="width:100%"></i></div>
+      <div class="boss" id="b-sprite">${bossSVG(9)}</div>
+    </div>
+    <div class="panel"><span class="ptitle">ATTACKE: ATMEN</span>
+      <div class="breath"><div class="ring"><i id="b-ring"></i></div>
+        <div class="txt"><b id="b-phase">BEREIT…</b><span id="b-info">Jede volle Atemrunde macht Schaden. Die Welle ebbt in ca. 3 Minuten ab.</span></div></div>
+      <div class="pct center" id="b-time">0:00</div></div>
+    <div class="panel"><span class="ptitle gold">POWER-UPS</span>
+      <p class="hint" style="margin-top:10px">Mach es wirklich – dann tippen für Extra-Schaden:</p>
+      <div class="pups">${POWERUPS.map((p,i)=>`<button class="pup" id="pu-${i}" onclick="powerUp(${i})"><em>${p.e}</em><div>${p.n}<small>−${p.dmg} HP</small></div></button>`).join('')}</div></div>
+    <button class="btn mint" onclick="defeatBoss()">ICH HAB'S SCHON GESCHAFFT ✓</button><div class="gap"></div>
+    <button class="btn link" onclick="closeLayer()">FLIEHEN</button>
+  </div></div>`;
+  let pi=-1;
+  const step=()=>{ if(!boss) return;
+    pi=(pi+1)%3; const [lab,sec,sc]=PHASES[pi]; const r=$('#b-ring');
+    if(r){ r.style.transitionDuration=sec+'s'; r.style.transform=`scale(${sc})`; }
+    let left=sec; const show=()=>{ const p=$('#b-phase'); if(p) p.textContent=`${lab} ${left}`; }; show();
+    const iv=setInterval(()=>{ left--; if(left>0) show(); },1000); boss.timers.push(iv);
+    const to=setTimeout(()=>{ clearInterval(iv); if(pi===2) damage(6,'#b-ring'); step(); }, sec*1000); boss.timers.push(to);
+  };
+  boss.timers.push(setTimeout(step,600));
+  boss.timers.push(setInterval(()=>{ if(!boss) return; const s=Math.floor((Date.now()-boss.start)/1000);
+    const t=$('#b-time'); if(t) t.textContent=`${Math.floor(s/60)}:${pad(s%60)}`;
+    if(s>0 && s%9===0) damage(1, null, true); },1000)); // ~3 Min. bis die Welle vorbei ist
+}
+function damage(n, sel, quiet){
+  if(!boss || boss.hp<=0) return;
+  boss.hp = Math.max(0, boss.hp-n);
+  const hp=$('#b-hp'), ht=$('#b-hpt'), sp=$('#b-sprite');
+  if(hp) hp.style.width=(boss.hp/BOSS_HP*100)+'%'; if(ht) ht.textContent=`${boss.hp}/${BOSS_HP} HP`;
+  if(!quiet){ sfx('hit'); if(sp){ sp.classList.remove('hit'); void sp.offsetWidth; sp.classList.add('hit'); } floatText(`-${n}`, sp); }
+  if(boss.hp<=0) defeatBoss();
+}
+function powerUp(i){
+  if(!boss || boss.used[i]) return; boss.used[i]=true;
+  $('#pu-'+i).classList.add('used'); damage(POWERUPS[i].dmg);
+}
+function defeatBoss(){
+  if(!boss) return; const sp=$('#b-sprite'); if(sp) sp.classList.add('dead');
+  boss.timers.forEach(t=>{clearInterval(t);clearTimeout(t);}); boss=null;
+  S.sos++; save(); sfx('win');
+  setTimeout(()=>{ confetti();
+    dialog(`<div class="banner">SIEG!</div><div class="burst">⚔️</div><h3>BOSS BESIEGT</h3>
+      <p>Stark, ${esc(S.name)}! Das war Craving Nr. ${S.sos} – und du hast gewonnen.</p><p class="px" style="font-size:10px;color:var(--gold2)">+${XP.sos} XP</p><div class="gap"></div>
+      <button class="btn gold" onclick="closeLayer();render();checkUnlocks()">WEITER ▶</button>`);
+  }, 700);
+}
+function stopBoss(){ if(boss){ boss.timers.forEach(t=>{clearInterval(t);clearTimeout(t);}); boss=null; } }
+
+/* ================= Live-Ticker ================= */
+function tick(){
+  if(!S.setup) return;
+  const x = stats(), set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
+  const days=Math.floor(x.streak/DAY), rest=x.streak%DAY;
+  set('lv-days', days); set('lv-unit', days===1?'TAG':'TAGE');
+  set('lv-h', pad(Math.floor(rest/HOUR))); set('lv-m', pad(Math.floor(rest%HOUR/60))); set('lv-s', pad(Math.floor(rest%60)));
+  set('lv-money', eur(x.money)); set('lv-money2', eur(x.money)); set('lv-cigs', num(x.cigs)); set('lv-life', fmtLife(x.lifeMin));
+  const next = HEALTH.find(h=>x.streak < h.t);
+  if(next){ const b=$('#lv-nextbar'); if(b) b.style.width=(x.streak/next.t*100)+'%'; set('lv-nextpct', `${pctStr(x.streak/next.t)} · NOCH ${fmtDur(next.t-x.streak).toUpperCase()}`); }
+  document.querySelectorAll('[data-hbar]').forEach(b=>{ const h=HEALTH[b.dataset.hbar]; b.style.width=Math.min(100,x.streak/h.t*100)+'%'; });
+  document.querySelectorAll('[data-hpct]').forEach(p=>{ const h=HEALTH[p.dataset.hpct]; p.textContent=`${pctStr(x.streak/h.t)} · NOCH ${fmtDur(h.t-x.streak).toUpperCase()}`; });
+}
+const idle = () => !$('#layer').innerHTML && tab!=='settings' && tab!=='goals';
+let lastDay = dkey(new Date()), lastHour = new Date().getHours();
+setInterval(()=>{
+  tick();
+  const now = new Date();
+  if(S.setup && now.getHours()!==lastHour){ lastHour=now.getHours(); if(idle()) render(); checkUnlocks(); } // stündliche XP
+  else if(S.setup && now.getSeconds()%15===0) checkUnlocks();
+  if(dkey(now)!==lastDay){ lastDay=dkey(now); calMonth=null; if(idle()) render(); }
+},1000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && S.setup){ if(idle()) render(); checkUnlocks(); }});
+
+render();
+if(S.setup) setTimeout(()=>checkUnlocks(),600);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
