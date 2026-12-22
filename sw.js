@@ -1,4 +1,4 @@
-const CACHE = 'rauchfrei-v3';
+const CACHE = 'rauchfrei-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './fonts/cinzel-latin-400-normal.woff2', './fonts/cinzel-latin-700-normal.woff2', './fonts/eb-garamond-latin-400-normal.woff2', './fonts/eb-garamond-latin-600-normal.woff2', './fonts/eb-garamond-latin-700-normal.woff2'];
 
 self.addEventListener('install', e => {
